@@ -1,0 +1,408 @@
+[gd_scene format=3 uid="uid://yebh4w2fj8o0"]
+
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/CameraController.cs" id="2"]
+[ext_resource type="Script" path="res://scripts/RealmManager.cs" id="3"]
+[ext_resource type="Script" path="res://scripts/IntroStory.cs" id="4"]
+[ext_resource type="Script" path="res://scripts/RealmFlash.cs" id="5"]
+[ext_resource type="AudioStream" path="res://assets/sounds/tap.wav" id="6"]
+[ext_resource type="FontFile" path="res://assets/fonts/PixelOperator8.ttf" id="7"]
+[ext_resource type="Script" path="res://scripts/LevelSetup.cs" id="8"]
+[ext_resource type="Script" path="res://scripts/DeathZone.cs" id="10"]
+[ext_resource type="Script" path="res://scripts/Shard.cs" id="11"]
+[ext_resource type="Script" path="res://scripts/LevelExit.cs" id="12"]
+
+; ── Collision shapes ────────────────────────────────────────────────────────────
+[sub_resource type="RectangleShape2D" id="s_wall"]
+size = Vector2(16, 400)
+
+[sub_resource type="RectangleShape2D" id="s_floor"]
+size = Vector2(320, 16)
+
+[sub_resource type="RectangleShape2D" id="s_platform"]
+size = Vector2(64, 16)
+
+[sub_resource type="RectangleShape2D" id="s_barrier"]
+size = Vector2(16, 48)
+
+[sub_resource type="RectangleShape2D" id="s_deathpit"]
+size = Vector2(800, 48)
+
+; ───────────────────────────────────────────────────────────────────────────────
+
+[node name="Main" type="Node2D" unique_id=2000131118]
+
+; ── Background layer (add your art sprites here) ───────────────────────────────
+[node name="Background" type="CanvasLayer" parent="."]
+layer = -10
+
+; ── Level geometry (StaticBody2D platforms) ────────────────────────────────────
+[node name="Geometry" type="Node2D" parent="."]
+
+; Boundary walls
+[node name="WallLeft" type="StaticBody2D" parent="Geometry"]
+position = Vector2(-8, 200)
+collision_layer = 256
+collision_mask = 0
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/WallLeft"]
+shape = SubResource("s_wall")
+
+[node name="WallRight" type="StaticBody2D" parent="Geometry"]
+position = Vector2(808, 200)
+collision_layer = 256
+collision_mask = 0
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/WallRight"]
+shape = SubResource("s_wall")
+
+; ── SECTION 0: Start room (x 0-160) ───────────────────────────────────────────
+; Shared floor - exists in all realms
+[node name="Floor_S0" type="StaticBody2D" parent="Geometry"]
+position = Vector2(80, 160)
+collision_layer = 256
+collision_mask = 0
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/Floor_S0"]
+shape = SubResource("s_floor")
+[node name="Visual" type="ColorRect" parent="Geometry/Floor_S0"]
+position = Vector2(-160, -8)
+size = Vector2(320, 16)
+color = Color(0.40, 0.32, 0.24, 1)
+
+; Small step to teach jumping
+[node name="Ledge_S0" type="StaticBody2D" parent="Geometry"]
+position = Vector2(120, 140)
+collision_layer = 256
+collision_mask = 0
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/Ledge_S0"]
+shape = SubResource("s_platform")
+[node name="Visual" type="ColorRect" parent="Geometry/Ledge_S0"]
+position = Vector2(-32, -8)
+size = Vector2(64, 16)
+color = Color(0.40, 0.32, 0.24, 1)
+
+; ── SECTION 1: Gap + Grid bridge (x 160-320) ──────────────────────────────────
+; Shared floor left
+[node name="Floor_S1_Left" type="StaticBody2D" parent="Geometry"]
+position = Vector2(200, 160)
+collision_layer = 256
+collision_mask = 0
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/Floor_S1_Left"]
+shape = SubResource("s_platform")
+[node name="Visual" type="ColorRect" parent="Geometry/Floor_S1_Left"]
+position = Vector2(-32, -8)
+size = Vector2(64, 16)
+color = Color(0.40, 0.32, 0.24, 1)
+
+; Grid bridge - only exists in Grid realm
+[node name="Bridge_Grid" type="StaticBody2D" parent="Geometry" groups=["realm_grid"]]
+position = Vector2(260, 160)
+collision_layer = 2
+collision_mask = 0
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/Bridge_Grid"]
+shape = SubResource("s_platform")
+[node name="Visual" type="ColorRect" parent="Geometry/Bridge_Grid"]
+position = Vector2(-32, -8)
+size = Vector2(64, 16)
+color = Color(0.10, 0.70, 0.90, 1)
+[node name="TopStripe" type="ColorRect" parent="Geometry/Bridge_Grid"]
+position = Vector2(-32, -8)
+size = Vector2(64, 2)
+color = Color(0.35, 0.90, 1.0, 0.9)
+
+; Shared floor right
+[node name="Floor_S1_Right" type="StaticBody2D" parent="Geometry"]
+position = Vector2(320, 160)
+collision_layer = 256
+collision_mask = 0
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/Floor_S1_Right"]
+shape = SubResource("s_platform")
+[node name="Visual" type="ColorRect" parent="Geometry/Floor_S1_Right"]
+position = Vector2(-32, -8)
+size = Vector2(64, 16)
+color = Color(0.40, 0.32, 0.24, 1)
+
+; ── SECTION 2: Growth barrier (x 320-480) ─────────────────────────────────────
+; Shared floor
+[node name="Floor_S2" type="StaticBody2D" parent="Geometry"]
+position = Vector2(400, 160)
+collision_layer = 256
+collision_mask = 0
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/Floor_S2"]
+shape = SubResource("s_floor")
+[node name="Visual" type="ColorRect" parent="Geometry/Floor_S2"]
+position = Vector2(-160, -8)
+size = Vector2(320, 16)
+color = Color(0.40, 0.32, 0.24, 1)
+
+; Growth barrier - wall only in Growth realm
+[node name="Barrier_Growth" type="StaticBody2D" parent="Geometry" groups=["realm_growth"]]
+position = Vector2(400, 136)
+collision_layer = 1
+collision_mask = 0
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/Barrier_Growth"]
+shape = SubResource("s_barrier")
+[node name="Visual" type="ColorRect" parent="Geometry/Barrier_Growth"]
+position = Vector2(-8, -24)
+size = Vector2(16, 48)
+color = Color(0.25, 0.65, 0.30, 1)
+[node name="TopStripe" type="ColorRect" parent="Geometry/Barrier_Growth"]
+position = Vector2(-8, -24)
+size = Vector2(16, 2)
+color = Color(0.50, 0.90, 0.55, 0.9)
+
+; ── SECTION 3: Combined puzzle (x 480-640) ────────────────────────────────────
+; Growth bridge over gap
+[node name="Bridge_Growth" type="StaticBody2D" parent="Geometry" groups=["realm_growth"]]
+position = Vector2(520, 160)
+collision_layer = 1
+collision_mask = 0
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/Bridge_Growth"]
+shape = SubResource("s_platform")
+[node name="Visual" type="ColorRect" parent="Geometry/Bridge_Growth"]
+position = Vector2(-32, -8)
+size = Vector2(64, 16)
+color = Color(0.25, 0.65, 0.30, 1)
+[node name="TopStripe" type="ColorRect" parent="Geometry/Bridge_Growth"]
+position = Vector2(-32, -8)
+size = Vector2(64, 2)
+color = Color(0.50, 0.90, 0.55, 0.9)
+
+; Grid wall after gap
+[node name="Barrier_Grid" type="StaticBody2D" parent="Geometry" groups=["realm_grid"]]
+position = Vector2(560, 136)
+collision_layer = 2
+collision_mask = 0
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/Barrier_Grid"]
+shape = SubResource("s_barrier")
+[node name="Visual" type="ColorRect" parent="Geometry/Barrier_Grid"]
+position = Vector2(-8, -24)
+size = Vector2(16, 48)
+color = Color(0.10, 0.70, 0.90, 1)
+[node name="TopStripe" type="ColorRect" parent="Geometry/Barrier_Grid"]
+position = Vector2(-8, -24)
+size = Vector2(16, 2)
+color = Color(0.35, 0.90, 1.0, 0.9)
+
+; Floor after barrier
+[node name="Floor_S3_Right" type="StaticBody2D" parent="Geometry"]
+position = Vector2(600, 160)
+collision_layer = 256
+collision_mask = 0
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/Floor_S3_Right"]
+shape = SubResource("s_platform")
+[node name="Visual" type="ColorRect" parent="Geometry/Floor_S3_Right"]
+position = Vector2(-32, -8)
+size = Vector2(64, 16)
+color = Color(0.40, 0.32, 0.24, 1)
+
+; ── SECTION 4: Exit (x 640-800) ────────────────────────────────────────────────
+; Elevated exit platform
+[node name="ExitPlatform" type="StaticBody2D" parent="Geometry"]
+position = Vector2(720, 130)
+collision_layer = 256
+collision_mask = 0
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/ExitPlatform"]
+shape = SubResource("s_floor")
+[node name="Visual" type="ColorRect" parent="Geometry/ExitPlatform"]
+position = Vector2(-160, -8)
+size = Vector2(320, 16)
+color = Color(0.40, 0.32, 0.24, 1)
+
+; ── Hazards ────────────────────────────────────────────────────────────────────
+[node name="Hazards" type="Node2D" parent="."]
+
+[node name="DeathPit" type="Area2D" parent="Hazards"]
+position = Vector2(400, 192)
+script = ExtResource("10")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hazards/DeathPit"]
+shape = SubResource("s_deathpit")
+
+; ── Collectibles (Shards) ─────────────────────────────────────────────────────
+[node name="Collectibles" type="Node2D" parent="."]
+
+; Shard 1 - on floor at start
+[node name="Shard_1" type="Area2D" parent="Collectibles"]
+position = Vector2(80, 144)
+script = ExtResource("11")
+ShardIndex = 1
+
+; Shard 2 - on ledge
+[node name="Shard_2" type="Area2D" parent="Collectibles"]
+position = Vector2(120, 124)
+script = ExtResource("11")
+ShardIndex = 2
+
+; Shard 3 - on Grid bridge (only in Grid)
+[node name="Shard_3" type="Area2D" parent="Collectibles"]
+position = Vector2(260, 144)
+script = ExtResource("11")
+ShardIndex = 3
+UseRealmConstraint = true
+RequiredRealm = 1
+
+; Shard 4 - after Growth barrier
+[node name="Shard_4" type="Area2D" parent="Collectibles"]
+position = Vector2(400, 144)
+script = ExtResource("11")
+ShardIndex = 4
+
+; Shard 5 - on Growth bridge
+[node name="Shard_5" type="Area2D" parent="Collectibles"]
+position = Vector2(520, 144)
+script = ExtResource("11")
+ShardIndex = 5
+UseRealmConstraint = true
+RequiredRealm = 0
+
+; Shard 6 - after barrier
+[node name="Shard_6" type="Area2D" parent="Collectibles"]
+position = Vector2(600, 144)
+script = ExtResource("11")
+ShardIndex = 6
+
+; Shard 7-12 - place these as you design the level
+[node name="Shard_7" type="Area2D" parent="Collectibles"]
+position = Vector2(680, 114)
+script = ExtResource("11")
+ShardIndex = 7
+
+[node name="Shard_8" type="Area2D" parent="Collectibles"]
+position = Vector2(700, 114)
+script = ExtResource("11")
+ShardIndex = 8
+
+[node name="Shard_9" type="Area2D" parent="Collectibles"]
+position = Vector2(720, 114)
+script = ExtResource("11")
+ShardIndex = 9
+
+[node name="Shard_10" type="Area2D" parent="Collectibles"]
+position = Vector2(740, 114)
+script = ExtResource("11")
+ShardIndex = 10
+
+[node name="Shard_11" type="Area2D" parent="Collectibles"]
+position = Vector2(760, 114)
+script = ExtResource("11")
+ShardIndex = 11
+
+[node name="Shard_12" type="Area2D" parent="Collectibles"]
+position = Vector2(780, 114)
+script = ExtResource("11")
+ShardIndex = 12
+
+; ── Exit ────────────────────────────────────────────────────────────────────────
+[node name="Exit" type="Area2D" parent="."]
+position = Vector2(760, 114)
+script = ExtResource("12")
+
+; ── Player ───────────────────────────────────────────────────────────────────────
+[node name="Player" parent="." instance=ExtResource("1")]
+position = Vector2(24, 140)
+
+; ── Camera ─────────────────────────────────────────────────────────────────────
+[node name="Camera2D" type="Camera2D" parent="."]
+script = ExtResource("2")
+
+; ── Realm Manager ─────────────────────────────────────────────────────────────
+[node name="RealmManager" type="Node" parent="."]
+script = ExtResource("3")
+
+[node name="ShiftSound" type="AudioStreamPlayer" parent="RealmManager"]
+stream = ExtResource("6")
+volume_db = -3.0
+
+; ── Level Setup ───────────────────────────────────────────────────────────────
+[node name="LevelSetup" type="Node" parent="."]
+script = ExtResource("8")
+SpawnPoint = Vector2(24, 140)
+TotalShards = 12
+LevelName = "CHAMBER 1"
+
+; ── Intro Story ───────────────────────────────────────────────────────────────
+[node name="IntroStory" type="Node" parent="."]
+script = ExtResource("4")
+title = "CHAMBER 1: THE SHATTERED ANCHOR"
+bodyText = "You awaken in a corridor where Growth and Grid have merged.
+Vines grow through neon structures.
+The floor is solid in one realm, gaps in another.
+You must learn to shift between realms to survive.
+
+Press E to shift between realms.
+Press R to tether to objects.
+Press Q to scan the other realm.
+
+The exit ahead is locked.
+Collect Shards to unlock it.
+Die smart—your Echoes become platforms."
+
+; ── UI ────────────────────────────────────────────────────────────────────────
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="RealmLabel" type="Label" parent="UI"]
+modulate = Color(1, 0.9, 0.35, 1)
+offset_right = 150.0
+offset_bottom = 14.0
+theme_override_fonts/font = ExtResource("7")
+theme_override_font_sizes/font_size = 8
+text = "🌿 Growth"
+
+[node name="CoinLabel" type="Label" parent="UI"]
+modulate = Color(1, 0.85, 0.2, 1)
+offset_left = 252.0
+offset_top = 2.0
+offset_right = 316.0
+offset_bottom = 13.0
+theme_override_fonts/font = ExtResource("7")
+theme_override_font_sizes/font_size = 8
+text = "◈ 0/12"
+horizontal_alignment = 2
+
+[node name="DeathLabel" type="Label" parent="UI"]
+modulate = Color(1, 0.45, 0.45, 1)
+offset_left = 252.0
+offset_top = 13.0
+offset_right = 316.0
+offset_bottom = 23.0
+theme_override_fonts/font = ExtResource("7")
+theme_override_font_sizes/font_size = 7
+text = "⚡ 0"
+horizontal_alignment = 2
+
+[node name="LogLabel" type="Label" parent="UI"]
+modulate = Color(0.55, 0.85, 1, 0.9)
+offset_left = 252.0
+offset_top = 24.0
+offset_right = 316.0
+offset_bottom = 34.0
+theme_override_fonts/font = ExtResource("7")
+theme_override_font_sizes/font_size = 7
+horizontal_alignment = 2
+
+[node name="LevelNameLabel" type="Label" parent="UI"]
+modulate = Color(0.75, 0.75, 0.75, 0.9)
+offset_top = 2.0
+offset_right = 200.0
+offset_bottom = 12.0
+theme_override_fonts/font = ExtResource("7")
+theme_override_font_sizes/font_size = 7
+text = "CHAMBER 1"
+
+[node name="ShiftHint" type="Label" parent="UI"]
+modulate = Color(0.8, 0.8, 0.8, 1)
+offset_left = 5.0
+offset_top = 167.0
+offset_right = 315.0
+offset_bottom = 179.0
+theme_override_fonts/font = ExtResource("7")
+theme_override_font_sizes/font_size = 7
+text = "[E] Phase-Rig  [Q] Scanner  [R] Tether  [Space] Jump  A/D Move"
+
+; ── Realm Flash ───────────────────────────────────────────────────────────────
+[node name="RealmFlash" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="FlashRect" type="ColorRect" parent="RealmFlash"]
+offset_right = 320.0
+offset_bottom = 180.0
+color = Color(1, 1, 1, 0)
+script = ExtResource("5")

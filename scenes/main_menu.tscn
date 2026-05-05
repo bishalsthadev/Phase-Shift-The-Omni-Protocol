@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/MainMenu.cs" id="1"]
+[ext_resource type="FontFile" path="res://assets/fonts/PixelOperator8.ttf" id="2"]
+[ext_resource type="FontFile" path="res://assets/fonts/PixelOperator8-Bold.ttf" id="3"]
+
+[node name="Main" type="Node"]
+script = ExtResource("1")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="BgRect" type="ColorRect" parent="UI"]
+color = Color(0.05, 0.05, 0.15, 1)
+size = Vector2(320, 180)
+
+[node name="TitleLabel" type="Label" parent="UI"]
+modulate = Color(0.95, 0.88, 0.35, 1)
+offset_left = 0.0
+offset_top = 30.0
+offset_right = 320.0
+offset_bottom = 58.0
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 24
+text = "PHASE-SHIFT"
+horizontal_alignment = 1
+
+[node name="SubLabel" type="Label" parent="UI"]
+modulate = Color(0.6, 0.7, 1.0, 1)
+offset_left = 0.0
+offset_top = 60.0
+offset_right = 320.0
+offset_bottom = 72.0
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 8
+text = "A Realm-Shifting Puzzle Platformer"
+horizontal_alignment = 1
+
+[node name="PlayButton" type="Button" parent="UI"]
+offset_left = 120.0
+offset_top = 96.0
+offset_right = 200.0
+offset_bottom = 114.0
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 10
+text = "▶  PLAY"
+
+[node name="ControlsLabel" type="Label" parent="UI"]
+modulate = Color(0.65, 0.65, 0.65, 1)
+offset_left = 0.0
+offset_top = 136.0
+offset_right = 320.0
+offset_bottom = 148.0
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 7
+text = "A/D or ← → Move     Space Jump     E Shift Realm     R Tether"
+horizontal_alignment = 1
+
+[node name="VersionLabel" type="Label" parent="UI"]
+modulate = Color(0.4, 0.4, 0.4, 1)
+offset_left = 0.0
+offset_top = 168.0
+offset_right = 320.0
+offset_bottom = 179.0
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 6
+text = "v1.0  —  Sprint 1 Complete"
+horizontal_alignment = 1

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "godot": {
+      "command": "node",
+      "args": ["/Users/baburamshestha/.local/share/godot-mcp/build/index.js"],
+      "env": {
+        "GODOT_PATH": "/Applications/Godot_mono.app/Contents/MacOS/Godot",
+        "DEBUG": "false"
+      }
+    }
+  }
+}

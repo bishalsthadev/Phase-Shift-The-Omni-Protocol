@@ -1,0 +1,132 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/CameraController.cs" id="2"]
+[ext_resource type="Script" path="res://scripts/RealmManager.cs" id="3"]
+[ext_resource type="Script" path="res://scripts/Level_Chamber2.cs" id="4"]
+[ext_resource type="Script" path="res://scripts/RealmFlash.cs" id="5"]
+[ext_resource type="AudioStream" path="res://assets/sounds/tap.wav" id="6"]
+[ext_resource type="FontFile" path="res://assets/fonts/PixelOperator8.ttf" id="7"]
+
+[node name="Main" type="Node2D"]
+
+[node name="TileMap_Shared" type="TileMapLayer" parent="." groups=["tilemap_shared"]]
+collision_layer = 256
+
+[node name="TileMap_Growth" type="TileMapLayer" parent="." groups=["realm_growth"]]
+collision_layer = 1
+
+[node name="TileMap_Grid" type="TileMapLayer" parent="." groups=["realm_grid"]]
+collision_layer = 2
+visible = false
+
+[node name="TileMap_Forge" type="TileMapLayer" parent="." groups=["realm_forge"]]
+collision_layer = 4
+visible = false
+
+[node name="TileMap_Tundra" type="TileMapLayer" parent="." groups=["realm_tundra"]]
+collision_layer = 8
+visible = false
+
+[node name="TileMap_HighG" type="TileMapLayer" parent="." groups=["realm_highg"]]
+collision_layer = 16
+visible = false
+
+[node name="TileMap_ZeroG" type="TileMapLayer" parent="." groups=["realm_zerog"]]
+collision_layer = 32
+visible = false
+
+[node name="TileMap_Matter" type="TileMapLayer" parent="." groups=["realm_matter"]]
+collision_layer = 64
+visible = false
+
+[node name="TileMap_Glitch" type="TileMapLayer" parent="." groups=["realm_glitch"]]
+collision_layer = 128
+visible = false
+
+[node name="LevelGeometry" type="Node2D" parent="."]
+script = ExtResource("4")
+
+[node name="Player" parent="." instance=ExtResource("1")]
+position = Vector2(24, 128)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+script = ExtResource("2")
+
+[node name="RealmManager" type="Node" parent="."]
+script = ExtResource("3")
+
+[node name="ShiftSound" type="AudioStreamPlayer" parent="RealmManager"]
+stream = ExtResource("6")
+volume_db = -3.0
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="RealmLabel" type="Label" parent="UI"]
+modulate = Color(1, 0.9, 0.35, 1)
+offset_right = 150.0
+offset_bottom = 14.0
+theme_override_fonts/font = ExtResource("7")
+theme_override_font_sizes/font_size = 8
+text = "☀  Day Realm"
+
+[node name="CoinLabel" type="Label" parent="UI"]
+modulate = Color(1, 0.85, 0.2, 1)
+offset_left = 252.0
+offset_top = 2.0
+offset_right = 316.0
+offset_bottom = 13.0
+theme_override_fonts/font = ExtResource("7")
+theme_override_font_sizes/font_size = 8
+text = "◈ 0"
+horizontal_alignment = 2
+
+[node name="DeathLabel" type="Label" parent="UI"]
+modulate = Color(1, 0.45, 0.45, 1)
+offset_left = 252.0
+offset_top = 13.0
+offset_right = 316.0
+offset_bottom = 23.0
+theme_override_fonts/font = ExtResource("7")
+theme_override_font_sizes/font_size = 7
+text = "⚡ 0"
+horizontal_alignment = 2
+
+[node name="LogLabel" type="Label" parent="UI"]
+modulate = Color(0.55, 0.85, 1, 0.9)
+offset_left = 252.0
+offset_top = 24.0
+offset_right = 316.0
+offset_bottom = 34.0
+theme_override_fonts/font = ExtResource("7")
+theme_override_font_sizes/font_size = 7
+text = ""
+horizontal_alignment = 2
+
+[node name="LevelNameLabel" type="Label" parent="UI"]
+modulate = Color(0.75, 0.75, 0.75, 0.9)
+offset_left = 0.0
+offset_top = 2.0
+offset_right = 200.0
+offset_bottom = 12.0
+theme_override_fonts/font = ExtResource("7")
+theme_override_font_sizes/font_size = 7
+text = "Act I — The Pulse Corridor"
+
+[node name="ShiftHint" type="Label" parent="UI"]
+modulate = Color(0.8, 0.8, 0.8, 1)
+offset_left = 5.0
+offset_top = 167.0
+offset_right = 315.0
+offset_bottom = 179.0
+theme_override_fonts/font = ExtResource("7")
+theme_override_font_sizes/font_size = 7
+text = "[ E ] Phase-Rig     [ Q ] Scanner     [ Space ] Jump     A/D Move"
+
+[node name="RealmFlash" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="FlashRect" type="ColorRect" parent="RealmFlash"]
+color = Color(1, 1, 1, 0)
+size = Vector2(320, 180)
+script = ExtResource("5")
